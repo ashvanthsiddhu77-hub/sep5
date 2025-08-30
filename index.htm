@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fun Website 🎉</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #222;
+      color: white;
+      text-align: center;
+    }
+    .page {
+      display: none;
+      padding: 50px;
+    }
+    .active {
+      display: block;
+    }
+    nav {
+      background: #111;
+      padding: 15px;
+    }
+    nav button {
+      margin: 0 10px;
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    nav button:hover {
+      background: #ff9800;
+      color: white;
+    }
+    .person {
+      display: inline-block;
+      margin: 20px;
+    }
+    .person img {
+      max-width: 150px;
+      border-radius: 10px;
+      border: 2px solid white;
+      display: block;
+      margin: 0 auto;
+    }
+    .person p {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .options {
+      text-align: left;
+      display: inline-block;
+      margin-top: 20px;
+    }
+    button.submit-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #ff9800;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    button.submit-btn:hover {
+      background: #e67e00;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <button onclick="showPage('founder')">Founder</button>
+    <button onclick="showPage('members')">Members</button>
+    <button onclick="showPage('plan')">Sep 5 Plan</button>
+    <button onclick="showPage('results')">Results</button>
+  </nav>
+
+  <!-- Founder Page -->
+  <div id="founder" class="page active">
+    <h1>Founder of the Website</h1>
+    <div class="person">
+      <img src="founder.jpg" alt="Founder Picture" width="500">
+      <p>Siddhu</p>
+    </div>
+  </div>
+
+  <!-- Members Page -->
+  <div id="members" class="page">
+    <h1>Members</h1>
+    <div class="person"><img src="member1.jpg" alt="Member 1"><p>jeffin</p></div>
+    <div class="person"><img src="member2.jpg" alt="Member 2"><p>blessis</p></div>
+    <div class="person"><img src="member3.jpg" alt="Member 3"><p>nanthu</p></div>
+    <div class="person"><img src="member4.jpg" alt="Member 4"><p>steeban</p></div>
+    <div class="person"><img src="member5.jpg" alt="Member 5"><p>chingi chan</p></div>
+  </div>
+
+  <!-- Plan Page -->
+  <div id="plan" class="page">
+    <h1>Sep 5 Plan</h1>
+    
+    <h2>🥂 Drinks</h2>
+    <div class="options">
+      <label><input type="checkbox" id="selectAllDrinks" onclick="toggleAll('drink')"> Select All Drinks</label><br>
+      <label><input type="checkbox" value="Mansion House" class="drink"> Mansion House</label><br>
+      <label><input type="checkbox" value="Whisky" class="drink"> Whisky</label><br>
+      <label><input type="checkbox" value="Beer" class="drink"> Beer</label><br>
+      <label><input type="checkbox" value="Rum" class="drink"> Rum</label><br>
+      <label><input type="checkbox" value="Vodka" class="drink"> Vodka</label><br>
+    </div>
+
+    <h2>🍟 Snacks</h2>
+    <div class="options">
+      <label><input type="checkbox" id="selectAllSnacks" onclick="toggleAll('snack')"> Select All Snacks</label><br>
+      <label><input type="checkbox" value="Lays" class="snack"> Lays</label><br>
+      <label><input type="checkbox" value="Bingo" class="snack"> Bingo</label><br>
+      <label><input type="checkbox" value="KurKure" class="snack"> KurKure</label><br>
+      <label><input type="checkbox" value="Chips" class="snack"> Chips</label><br>
+      <label><input type="checkbox" value="Peanuts" class="snack"> Peanuts</label><br>
+    </div>
+
+    <br>
+    <button class="submit-btn" onclick="submitPlan()">Submit</button>
+    <p id="result"></p>
+  </div>
+
+  <!-- Results Page -->
+  <div id="results" class="page">
+    <h1>📊 Poll Results</h1>
+    <h2>Most Popular Drinks</h2>
+    <p id="drinkResults">No votes yet.</p>
+    <h2>Most Popular Snacks</h2>
+    <p id="snackResults">No votes yet.</p>
+  </div>
+
+  <script>
+    // vote counters
+    let drinkVotes = { "Mansion House":0, "Whisky":0, "Beer":0, "Rum":0, "Vodka":0 };
+    let snackVotes = { "Lays":0, "Bingo":0, "KurKure":0, "Chips":0, "Peanuts":0 };
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      if(pageId === 'results') updateResults();
+    }
+
+    function toggleAll(type) {
+      let masterCheckbox = document.getElementById(type === 'drink' ? 'selectAllDrinks' : 'selectAllSnacks');
+      document.querySelectorAll('.' + type).forEach(cb => cb.checked = masterCheckbox.checked);
+    }
+
+    function submitPlan() {
+      let selected = [];
+      document.querySelectorAll('#plan input[type=checkbox]:checked').forEach(cb => {
+        if (cb.value) {
+          selected.push(cb.value);
+          if(drinkVotes.hasOwnProperty(cb.value)) drinkVotes[cb.value]++;
+          if(snackVotes.hasOwnProperty(cb.value)) snackVotes[cb.value]++;
+        }
+      });
+      document.getElementById('result').innerText = "You selected: " + (selected.length ? selected.join(", ") : "Nothing yet!");
+    }
+
+    function updateResults() {
+      // Drinks
+      let drinkSorted = Object.entries(drinkVotes).sort((a,b) => b[1]-a[1]);
+      let drinkText = drinkSorted.filter(d => d[1]>0).map(d => d[0] + " (" + d[1] + ")").join(", ");
+      document.getElementById("drinkResults").innerText = drinkText || "No votes yet.";
+
+      // Snacks
+      let snackSorted = Object.entries(snackVotes).sort((a,b) => b[1]-a[1]);
+      let snackText = snackSorted.filter(s => s[1]>0).map(s => s[0] + " (" + s[1] + ")").join(", ");
+      document.getElementById("snackResults").innerText = snackText || "No votes yet.";
+    }
+  </script>
+
+</body>
+</html>
